@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import numpy as np
 import pickle
+import gzip
 import os
 
 # ---------------------------------------------------
@@ -19,9 +20,11 @@ app = FastAPI(
 # ---------------------------------------------------
 
 try:
-    with open("rain_model.pkl", "rb") as f:
+    # Load compressed model
+    with gzip.open("rain_model.pkl.gz", "rb") as f:
         model = pickle.load(f)
 
+    # Load feature order
     with open("rain_features.pkl", "rb") as f:
         feature_names = pickle.load(f)
 
@@ -92,7 +95,7 @@ def predict(data: RainInput):
         raise HTTPException(status_code=500, detail=str(e))
 
 # ---------------------------------------------------
-# For Local Development
+# Run Locally
 # ---------------------------------------------------
 
 if __name__ == "__main__":
